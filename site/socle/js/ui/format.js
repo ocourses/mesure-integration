@@ -116,6 +116,26 @@ export function nombreScientifique(v, decimales = 2) {
   return `${signe}${mantisse.replace('.', ',')}e${e < 0 ? '−' : '+'}${String(Math.abs(e)).padStart(2, '0')}`;
 }
 
+// Nombre en notation scientifique de largeur constante, en LaTeX : comme
+// nombreScientifique, pour une formule (`1{,}23 \cdot 10^{-2}`). La place du signe
+// de la mantisse est réservée devant elle (\phantom{-}), la mantisse a `decimales`
+// décimales ; l'exposant s'écrit sans trou (10^{-2}, 10^{4}), la place de son signe
+// et de son second chiffre réservée après lui (|exposant| < 100). Pour une
+// grandeur qui traverse plusieurs ordres de grandeur pendant un geste (une erreur
+// qui tend vers 0) : latexScientifique change de forme au seuil 10⁻³ et de largeur
+// avec elle. Un nombre non fini n'a pas de largeur constante (comme latexScientifique).
+export function latexScientifiqueFixe(v, decimales = 2) {
+  if (!Number.isFinite(v)) return v > 0 ? '+\\infty' : v < 0 ? '-\\infty' : '\\text{—}';
+  const [mantisse, exposant] = Math.abs(v).toExponential(decimales).split('e');
+  const nul = Number(mantisse) === 0;
+  const e = nul ? 0 : Number(exposant);
+  const chiffres = String(Math.abs(e));
+  const reserve = `${e < 0 ? '' : '-'}${'0'.repeat(Math.max(0, 2 - chiffres.length))}`;
+  const signe = v < 0 && !nul ? '-' : '\\phantom{-}';
+  const exposantLatex = `${e < 0 ? '-' : ''}${chiffres}${reserve ? `\\phantom{${reserve}}` : ''}`;
+  return `${signe}${mantisse.replace('.', '{,}')} \\cdot 10^{${exposantLatex}}`;
+}
+
 // Étiquettes d'un axe de graduations régulières : même nombre de décimales
 // pour toutes, et l'ordre de grandeur en notation scientifique (5e-3) quand les
 // valeurs sont très petites ou très grandes, pour ne jamais lire « 0 » partout.
