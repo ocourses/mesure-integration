@@ -8,6 +8,74 @@ Un cours **épingle une version** de ce dépôt (sous-module `site/socle/`).
 
 ## Non publié
 
+---
+
+## v0.5.0 — 2026-10-28
+
+Ajouts et correctif sans changement par défaut : un cours qui monte de v0.4.0 à v0.5.0 ne change
+que le gitlink de `site/socle/`.
+
+- `Repere.axes({ enL: true })` : les axes sont tracés à gauche et en bas du cadre, du côté de
+  leurs graduations, et non en `x = 0` et `y = 0`. Pour une figure où 0 n'a pas de sens
+  particulier (erreur en log-log) ou que la fenêtre ne contient pas : les axes en 0 tombaient
+  en haut ou à droite, loin des graduations. Par défaut, rien ne change.
+- Boutons ▲ ▼ (`champ`, `ajoutePas`) : la répétition au maintien s'arrête quand le bouton
+  quitte la page. Une page qui reconstruit la boîte à chaque changement (tableau de Butcher)
+  retirait le bouton tenu, qui ne recevait plus « pointerup » : la valeur variait sans fin.
+
+---
+
+## v0.4.0 — 2026-10-28
+
+Gestes « bouton gauche pour l'objet, bouton droit pour la vue », jusqu'ici recopiés dans
+chaque cours (Fubini dans M, Taylor et différences finies dans C). Ajouts seulement : un cours
+qui monte de v0.3.1 à v0.4.0 ne change que le gitlink de `site/socle/`.
+
+- `boutonVue(ev)` (briques) : le geste de la vue, bouton droit ou Maj + gauche.
+- `glisse` : `prend(x, y, ev)` reçoit aussi l'événement, pour filtrer le bouton.
+- `zoomable({ deplacer: 'droit' })` : seul `boutonVue` déplace la vue, le bouton gauche reste
+  à la figure ; aide « clic droit : déplacer », pas de menu contextuel.
+- `Camera.attache(canvas, rappel, { tourne })` et `new Vue3D(…, { tourne })` : `tourne(ev)`
+  dit quels appuis font tourner (tous par défaut, `boutonVue` pour laisser le gauche à
+  l'objet) ; le menu contextuel est bloqué sur une vue 3D.
+- `Vue3D.pointDuPlan(px, py, z)` : le point du plan de hauteur `z` sous le pixel, inverse de
+  `projette` ; sert à déplacer au bouton gauche un point de la surface.
+
+---
+
+## v0.3.1 — 2026-10-28
+
+Correctif d'affichage, sans changement d'interface : un cours qui monte de v0.3.0 à v0.3.1 ne
+change que le gitlink de `site/socle/`.
+
+- `latexScientifiqueFixe` : l'exposant s'écrit sans trou (`10^{-2}`, `10^{4}`) ; la place de son
+  signe et de son second chiffre est réservée **après** lui (`10^{-2\phantom{0}}`), et non plus
+  entre le « − » et le chiffre, où elle se voyait (« 10⁻ ² »). Même largeur qu'avant.
+- Test de largeur : le gabarit compare les symboles de chaque niveau (ligne, exposant) sans
+  tenir compte de leur ordre, puisque la largeur en est la somme.
+
+---
+
+## v0.3.0 — 2026-10-27
+
+Aucun changement visible pour un lecteur : une fonction de plus dans `js/ui/format.js`
+(`latexScientifiqueFixe`), que `WEB5` cite, et le test de largeur des fonctions « fixes ».
+Un cours qui monte de v0.2.0 à v0.3.0 ne change que le gitlink de `site/socle/`.
+
+- `latexScientifiqueFixe(v, decimales = 2)` (`js/ui/format.js`) : notation scientifique en LaTeX
+  à largeur constante (`\phantom{-}1{,}23 \cdot 10^{-\phantom{0}2}`), pour une grandeur qui traverse
+  plusieurs ordres de grandeur pendant un geste (WEB5). Équivalent LaTeX de `nombreScientifique` ;
+  `latexScientifique` change de forme au seuil 10⁻³ et donc de largeur. Exposant à deux chiffres
+  (|exposant| < 100), nombre non fini sans largeur constante.
+- Test de largeur (`tests/format.test.js`) : sur toute leur plage, `latexNombreFixe`,
+  `latexPositifFixe`, `latexScientifiqueFixe` et `nombreScientifique` rendent la même largeur
+  (le gabarit d'une sortie remplace `\phantom{x}` par `x`, les chiffres et signes par des symboles
+  de même largeur). Le test vérifie aussi qu'il voit une largeur qui change (`latexNombre`,
+  `latexScientifique`). C'est ce qui rend WEB5 vérifiable (#32).
+- `latexComplexeFixe` et `latexMatriceFixe` sont testées dans le socle (#37), valeurs et largeur.
+  Un complexe garde sa largeur tant qu'il reste réel ou reste complexe ; une matrice, tant que
+  la partie entière de son plus grand coefficient garde son nombre de chiffres (le test le montre
+  au passage de 9 à 10).
 
 ---
 
